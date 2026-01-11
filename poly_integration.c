@@ -1,8 +1,6 @@
-#ifndef POLY_INTEGRATION_C
-#define POLY_INTEGRATION_C
-
 #include <stdio.h>
 #include <stdlib.h>
+#include <math.h>
 
 #include "poly_integration.h"
 
@@ -16,17 +14,6 @@
  * With this, we'll be able to calculate some simple polynomial functions 
  */
 
-struct IntegrationConfig{
-    double upper_limit;
-    double lower_limit;
-    double delta_x;
-};
-
-struct Data{
-    double* array;
-    int size;
-};
-
 IntegrationConfig* create_config(double b, double a, double dx){
     IntegrationConfig* ptr_config;
     ptr_config = (IntegrationConfig*) malloc(sizeof(IntegrationConfig));
@@ -35,21 +22,30 @@ IntegrationConfig* create_config(double b, double a, double dx){
         printf("ERROR: Dinamic allocation wasn't worked.\n");
         exit(1);
     }
+    if(dx < pow(10, -6)){
+        printf("ERROR: step size equal 0.");
+        exit(1);
+    }
 
     ptr_config -> upper_limit = b;
     ptr_config -> lower_limit = a;
-    ptr_config -> delta_x = dx;
+    ptr_config -> delta_x = fabs(dx);
 
     return ptr_config;
 }
 
 Data* create_data(double* array, int size){
-    Data* data = (Data*)malloc(sizeof(Data));
+    Data* ptr_data = (Data*)malloc(sizeof(Data));
 
-    data -> array = array;
-    data -> size = size;
+    if(ptr_data == NULL){
+        printf("ERROR: Dinamic allocation wasn't worked.\n");
+        exit(1);
+    }
 
-    return data;
+    ptr_data -> array = array;
+    ptr_data -> size = size;
+
+    return ptr_data;
 }
 
 int free_config(IntegrationConfig** ptr_config){
@@ -59,6 +55,8 @@ int free_config(IntegrationConfig** ptr_config){
     }
     
     free(*ptr_config);
+    *ptr_config = NULL;
+
     return 1;
 }
 
@@ -69,20 +67,16 @@ int free_data(Data** ptr_data){
     }
 
     free(*ptr_data);
+    *ptr_data = NULL;
     return 1;
 }
 
-double myPow(double x, int n){
-    if(n == 0){return 1;}
-    else{return x*myPow(x, n-1);}
-}
-
-double polynomial(double x, Data data){
-    double result = 0;
-    for(int i = 0; i < data.size; i++){
-        result += data.array[i] * (myPow(x,i));
+double polynomial(double x, Data* data){
+    double result = 0.0;
+    for(int i = 0; i < data -> size; i++){
+        result += data -> array[i] * (pow(x,i));
     }
-
+ 
     return result;
 }
 
@@ -90,27 +84,53 @@ double polynomial(double x, Data data){
  * This numerical integration is a Rieamann Sum.
  */
 double riemannIntegral(mathFunc f, IntegrationConfig config, Data data){
-    double sum = 0;
-
-    for(double i = config.lower_limit; i <= config.upper_limit; i += config.delta_x){
-        double area = f(i, data) * config.delta_x;
-        sum += area;
+    double sum = 0.0, j = config.lower_limit;
+    int signal = 1; /*Integral's signal*/
+    
+    if(config.upper_limit < config.lower_limit){
+        double t;
+        t = config.upper_limit;
+        config.upper_limit = config.lower_limit;
+        config.lower_limit = t;
+        signal = -1;
     }
-    return sum;
+    
+    /*Number of interations*/
+    int n = (config.upper_limit - config.lower_limit)/config.delta_x;
+    
+    for(double i = 0; i < n; i++){
+        double area = f(j, &data) * config.delta_x;
+        
+        sum += area;
+        j += config.delta_x;
+    }
+    return (signal * sum);
 }
 
 /**
  * This numerical integration is a aproximation using trapezes area.
  */
 double trapezeIntegral(mathFunc f, IntegrationConfig config, Data data){
-    double sum = 0, base_m;
+    double sum = 0, base_m, j = config.lower_limit;
+    int signal = 1;
 
-    for(double i = config.lower_limit; i <= config.upper_limit; i += config.delta_x){
-        base_m = (f(i, data) + f(i + config.delta_x, data))/2;
-        sum += base_m * config.delta_x;
+    if(config.upper_limit < config.lower_limit){
+        double t;
+        t = config.upper_limit;
+        config.upper_limit = config.lower_limit;
+        config.lower_limit = t;
+        signal = -1;
     }
 
-    return sum;
-}
+    /*Number of interations*/
+    int n = (config.upper_limit - config.lower_limit)/config.delta_x;
 
-#endif
+    for(int i = 0; i < n; i ++){
+        base_m = (f(j, &data) + f(j + config.delta_x, &data))/2;
+        
+        sum += base_m * config.delta_x;
+        j += config.delta_x;
+    }
+
+    return (signal * sum);
+}

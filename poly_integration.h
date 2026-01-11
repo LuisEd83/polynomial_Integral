@@ -16,7 +16,10 @@
 /**
  * Create a struct to store data
  */
-typedef struct Data Data;
+typedef struct{
+    double* array;
+    int size;
+}Data;
 
 /**
  * Define a function to create a Data.
@@ -35,7 +38,11 @@ int free_data(Data** data);
  /**
  * Create a strutc to store integration data
  */
-typedef struct IntegrationConfig IntegrationConfig;
+typedef struct IntegrationConfig{
+    double upper_limit;
+    double lower_limit;
+    double delta_x;
+}IntegrationConfig;
 
 /**
  * Defining a function to create a IntegrationConfig
@@ -44,7 +51,7 @@ typedef struct IntegrationConfig IntegrationConfig;
  * @param lower_limit         The lower bound for integration
  * @param delta_x             The step size between two values of x
  */
-IntegrationConfig* create_config(double upper_limit, double lower_limit, double delta_x);
+IntegrationConfig* create_config(double upper_limit, double lower_limit, double n);
 
 /**
  * Defining a function to release memory
@@ -56,7 +63,7 @@ int free_config(IntegrationConfig** config);
  /*
  * Typdef for a fuction pointer that takes a double value and returns a double value.
  */
-typedef double (*mathFunc)(double, Data);
+typedef double (*mathFunc)(double, Data*);
 
 //--------//
 
@@ -75,15 +82,6 @@ double riemannIntegral(mathFunc f, IntegrationConfig config, Data data);
 double trapezeIntegral(mathFunc f, IntegrationConfig config, Data data);
 
 //--------//
-/**
- * Evalutes a simple power function.
- * 
- * @param x       The mantissa
- * @param n       The expoent
- */
-double myPow(double x, int n);
-
-//--------//
 
 /*
  * Evalutes a polynomial function.
@@ -97,5 +95,5 @@ double myPow(double x, int n);
  * @param x              The value to put in function
  * @param size_array     The size of array
  */
-double polynomial(double x, Data data);
+double polynomial(double x, Data* data);
 #endif
