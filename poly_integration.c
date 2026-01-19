@@ -14,22 +14,19 @@
  * With this, we'll be able to calculate some simple polynomial functions 
  */
 
-IntegrationConfig* create_config(double b, double a, double dx){
+IntegrationConfig* create_config(double b, double a){
     IntegrationConfig* ptr_config;
     ptr_config = (IntegrationConfig*) malloc(sizeof(IntegrationConfig));
+    double dx = 0.001;
 
     if(ptr_config == NULL){
         printf("ERROR: Dinamic allocation wasn't worked.\n");
         exit(1);
     }
-    if(dx < pow(10, -6)){
-        printf("ERROR: step size equal 0.");
-        exit(1);
-    }
 
     ptr_config -> upper_limit = b;
     ptr_config -> lower_limit = a;
-    ptr_config -> delta_x = fabs(dx);
+    ptr_config -> delta_x = dx;
 
     return ptr_config;
 }

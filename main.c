@@ -16,11 +16,11 @@ int main(){
     IntegrationConfig* ptr_config;
     Data* ptr_data;
 
-    double array[] = {3, -4, 1};
+    double array[] = {-2, 0.5, -7, 10};
     double result = 0;
     int size = sizeof(array)/sizeof(array[0]);
 
-    ptr_config = create_config(4, 1, 0.001);
+    ptr_config = create_config(2, -1);
     ptr_data = create_data(array, size);
 
     result = trapezeIntegral(polynomial, *ptr_config, *ptr_data);

@@ -51,7 +51,7 @@ typedef struct IntegrationConfig{
  * @param lower_limit         The lower bound for integration
  * @param delta_x             The step size between two values of x
  */
-IntegrationConfig* create_config(double upper_limit, double lower_limit, double n);
+IntegrationConfig* create_config(double upper_limit, double lower_limit);
 
 /**
  * Defining a function to release memory
